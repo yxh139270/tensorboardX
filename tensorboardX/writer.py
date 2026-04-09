@@ -17,6 +17,7 @@ from .embedding import append_pbtxt, make_mat, make_sprite, make_tsv
 from .event_file_writer import EventFileWriter
 from .onnx_graph import load_onnx_graph
 from .openvino_graph import load_openvino_graph
+from .mlir_graph import load_mlir_graph
 from .proto import event_pb2, summary_pb2
 from .proto.event_pb2 import Event, SessionLog
 from .summary import (
@@ -67,6 +68,9 @@ class DummyFileWriter:
         return
 
     def add_onnx_graph(self, graph, walltime=None):
+        return
+
+    def add_mlir_graph(self, graph, walltime=None):
         return
 
     def flush(self):
@@ -196,6 +200,17 @@ class FileWriter:
         self.add_event(event, None, walltime)
 
     def add_openvino_graph(self, graph, walltime=None):
+        """Adds a `Graph` protocol buffer to the event file.
+
+        Args:
+          graph: A `Graph` protocol buffer.
+          walltime: float. Optional walltime to override the default (current)
+            _get_file_writerfrom time.time())
+        """
+        event = event_pb2.Event(graph_def=graph.SerializeToString())
+        self.add_event(event, None, walltime)
+
+    def add_mlir_graph(self, graph, walltime=None):
         """Adds a `Graph` protocol buffer to the event file.
 
         Args:
@@ -933,6 +948,17 @@ class SummaryWriter:
         """
         self._get_file_writer().add_openvino_graph(load_openvino_graph(xmlname))
         self._get_comet_logger().log_asset(xmlname)
+
+    def add_mlir_graph(
+            self,
+            mlir_model_file):
+        """Add mlir graph to TensorBoard.
+
+        Args:
+            mlir_model_file (string): The path to the mlir model.
+        """
+        self._get_file_writer().add_mlir_graph(load_mlir_graph(mlir_model_file))
+        self._get_comet_logger().log_asset(mlir_model_file)
 
     def add_graph(
             self,

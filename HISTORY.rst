@@ -2,6 +2,7 @@ History
 =======
 2.6.5 (2026-04-03)
 -------------------
+* Add MLIR graph support via ``SummaryWriter.add_mlir_graph()`` with support for generic SSA-based MLIR and custom DLHLO/DLGPU dialect structures
 * Fix SummaryWriter writing to disk when write_to_disk=False in add_scalars (#748)
 * Fix os.fsync call for non-file writers (S3, GCS) (#731, #764)
 * Bump protobuf dependency to >=5.29.6 (#762)
